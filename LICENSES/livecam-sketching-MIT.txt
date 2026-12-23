@@ -1,12 +1,13 @@
 ## Project Author
 
-Developed by **Sanjana Banjare**.
+Developed and maintained by **Sanjana Banjare**.
 
-EduVerse 3D is a full-stack educational platform designed and developed
-by Sanjana Banjare, featuring AI-assisted learning, computer vision,
-virtual classrooms, and academic management.
+**EduVerse 3D** is an immersive, full-stack educational platform designed and developed by Sanjana Banjare, combining interactive 3D learning environments, AI-assisted education, computer vision, virtual classrooms, coding labs, assignments, and academic management tools to create an engaging digital learning experience.
 
 ## License
 
-All rights reserved. Third-party components remain subject to their
-respective licenses.
+Copyright © 2026 Sanjana Banjare. All rights reserved.
+
+This project is published for portfolio, educational review, and evaluation purposes. Unauthorized copying, redistribution, modification, or commercial use is prohibited without prior written permission.
+
+Third-party libraries, frameworks, and dependencies remain subject to their respective licenses.
