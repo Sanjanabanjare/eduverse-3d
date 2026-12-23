@@ -1,56 +1,218 @@
-# PARENT_CONTRACT.md — Slice 1: parent portal + announcements
+# EduVerse 3D — Parent Portal & Announcements
 
-Work ONLY in `~/workspace/eduverse-current/`. Do not rename the app, do not restyle existing screens.
-Backend agent owns `backend/server.js` (+ `backend/family.js` for helpers if cleaner).
-Frontend agent owns `app.js`, `styles.css`, `index.html`.
-Depends on Slice A: `org.orgScope`, `org.can`. New role: `parent`. New perm: `family.manage`.
+## Overview
 
-## Data model
+The Parent Portal connects parents and guardians with student learning progress, academic performance, attendance, and institutional announcements.
 
-- `parentLinks[]`: `{id, parentId, studentId, relation:'father'|'mother'|'guardian'|'other', createdAt}`
-  - Unique on `(parentId, studentId)`; a student may have multiple parents.
-- `announcements[]`: `{id, institutionId, title, body, audience:'all'|'students'|'parents'|'teachers', createdAt, authorId}`
-- `studentLinkCodes[]`: `{studentId, code, createdAt}` — 8-char code per student for parent self-linking
-  (regenerate on demand; codes are single-institution).
+It provides a dedicated workspace for family engagement within EduVerse 3D.
 
-## Backend
+---
 
-- Role `parent`: creatable via signup (`role:'parent'`, no approval needed) and via
-  `POST /api/admin/users` (admin). Add to `ADMIN_ROLES`? No — parent is NOT an admin role.
-  Add `parent` to `roleHome`/portal handling (frontend).
-- `POST /api/admin/parent-links` `{parentId, studentId, relation}` — `family.manage` perm;
-  both users must exist, student role must be `student`, same institution (or super_admin).
-  409 on duplicate.
-- `DELETE /api/admin/parent-links/:id` — `family.manage`.
-- `GET /api/admin/parent-links` (`?studentId=&parentId=`) — `family.manage`, org-scoped.
-- `GET /api/student/link-code` — student gets/creates their 8-char code.
-- `POST /api/parent/link` `{code}` — parent links themselves to the student (validates code,
-  same institution not required — the code IS the authorization; sets parent's institutionId
-  to the student's on first link).
-- `GET /api/parent/children` → `[{student: publicUser, progress: {coursesEnrolled, coursesCompleted, avgQuizScore, xp, level}, attendance: {present, total}}]`
-  - Progress from enrollments + quizAttempts; attendance from live session `attendance[]` + class attendance records where available.
-- `GET /api/parent/children/:id/results` → recent quiz attempts (graded) + certificates.
-- `GET /api/parent/announcements` → announcements where `audience in ('all','parents')` + institution scope.
-- `POST /api/admin/announcements` `{title, body, audience}` — `family.manage` or super_admin;
-  `GET /api/admin/announcements`, `PATCH/DELETE /api/admin/announcements/:id`.
-- Students/teachers see announcements too: `GET /api/announcements` (own role's audience + 'all').
-- Permissions: add `family.manage` to matrix (super_admin + institution_admin).
+## Key Features
 
-## Frontend
+### Parent Dashboard
 
-- **Parent portal**: `roleHome('parent')` → parent dashboard; nav: Dashboard, Announcements, (profile).
-- **Parent dashboard** (`parent-dashboard`): child cards (name, avatar, XP/level), per-child
-  progress bars (courses completed/enrolled), average quiz score, attendance %, recent results
-  list, certificates.
-- **Linking UI**: parent "Link a child" form (enter code); student profile shows "Parent link code"
-  with copy button + regenerate.
-- **Announcements** (`announcements` screen, all roles): feed filtered by audience; admin
-  `admin-announcements`: create form (title, body, audience picker), list, delete.
-- Admin users screen: "link parent" action per student (picker of parent accounts).
-- New role styling: parent portal uses the student-like light theme (no new design system).
+- Linked student profiles
+- Course enrollment summaries
+- Course completion tracking
+- Quiz performance insights
+- Attendance reports
+- XP and learning levels
+- Digital certificate viewing
+- Personalized student progress cards
 
-## Tests (backend agent)
+### Parent–Student Linking
 
-New `backend/family.test.js`: link create/duplicate-409/cross-institution-403; parent sees only
-own children (no leak); link-code self-link sets institution; announcements audience filtering
-(parent doesn't see teacher-only); admin announcements CRUD perm-gated. `npm test` green.
+- Secure student linking workflow
+- Support for multiple guardians
+- Student-generated linking codes
+- Administrative linking tools
+- Duplicate link prevention
+- Institutional access controls
+
+### Announcements
+
+- Institution-specific announcements
+- Parent, student, and teacher audiences
+- Announcement feeds
+- Administrative publishing tools
+- Announcement editing and deletion
+- Role-based visibility
+
+---
+
+## User Roles
+
+| Role | Access |
+|---|---|
+| Parent | Linked student progress and announcements |
+| Student | Personal learning information and announcements |
+| Teacher | Teaching workspace and relevant announcements |
+| Institution Admin | Family management and institutional announcements |
+| Super Admin | Platform-wide administrative management |
+
+---
+
+## Parent Dashboard
+
+The dashboard provides a consolidated view of linked students.
+
+### Student Information
+
+- Student name and profile
+- Learning level
+- XP achievements
+- Enrolled courses
+- Completed courses
+
+### Academic Performance
+
+- Average quiz scores
+- Recent assessment results
+- Course completion progress
+- Earned certificates
+
+### Attendance
+
+- Attendance summary
+- Sessions attended
+- Attendance percentage
+
+---
+
+## System Architecture
+
+```text
+                  EDUVERSE 3D
+                       |
+              Access Control Layer
+                       |
+       +---------------+---------------+
+       |               |               |
+     Admin          Teacher         Student
+                                       |
+                                 Parent Linking
+                                       |
+                                     Parent
+                                       |
+                                Parent Dashboard
+```
+
+Access to student information is controlled through backend authorization and verified parent–student relationships.
+
+---
+
+## Backend Modules
+
+| Module | Responsibility |
+|---|---|
+| `backend/family.js` | Parent and student relationship management |
+| `backend/server.js` | API routing and authorization |
+| `backend/org.js` | Institutional access and permissions |
+
+---
+
+## Data Model
+
+| Entity | Purpose |
+|---|---|
+| Parent Links | Stores parent–student relationships |
+| Announcements | Stores institution announcements |
+| Student Link Codes | Supports student linking workflows |
+
+---
+
+## API Overview
+
+### Parent APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/parent/link` | Link a student account |
+| GET | `/api/parent/children` | Retrieve linked students |
+| GET | `/api/parent/children/:id/results` | Retrieve academic results |
+| GET | `/api/parent/announcements` | View relevant announcements |
+
+### Student APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/student/link-code` | Retrieve a student linking code |
+| GET | `/api/announcements` | View relevant announcements |
+
+### Administrative APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/admin/parent-links` | Create a parent–student link |
+| GET | `/api/admin/parent-links` | List authorized links |
+| DELETE | `/api/admin/parent-links/:id` | Remove a link |
+| POST | `/api/admin/announcements` | Publish an announcement |
+| GET | `/api/admin/announcements` | List announcements |
+| PATCH | `/api/admin/announcements/:id` | Update an announcement |
+| DELETE | `/api/admin/announcements/:id` | Delete an announcement |
+
+---
+
+## Security & Privacy
+
+The module is designed around
+
+- Role-based authorization
+- Institutional data isolation
+- Parent–student relationship validation
+- Restricted access to academic records
+- Duplicate relationship prevention
+- Administrative permission checks
+- Audience-based announcement visibility
+
+Parents should only access academic information for students linked to their accounts.
+
+---
+
+## Frontend Experience
+
+### Parent Portal
+
+- Dedicated navigation
+- Student profile cards
+- Academic progress indicators
+- Attendance summaries
+- Certificate lists
+- Announcement feed
+
+### Administrative Workspace
+
+- Parent–student linking tools
+- Announcement creation
+- Announcement management
+- Audience selection
+
+---
+
+## Testing
+
+The planned test coverage includes
+
+- Parent–student linking
+- Duplicate link prevention
+- Institutional access restrictions
+- Parent dashboard authorization
+- Announcement visibility
+- Administrative permission validation
+
+---
+
+## Related Modules
+
+- Authentication
+- Institutional Management
+- Course Management
+- Assessments
+- Attendance
+- Digital Certificates
+- Notifications
+
+---
+
+**EduVerse 3D — Learning Without Boundaries**
